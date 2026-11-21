@@ -1,0 +1,17 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+  </Configurations>
+    <Project Path="InDesignTest/InDesignTest.csproj">
+        <Platform Project="x64" />
+    </Project>
+    <Project Path="InDesignUIA/InDesignUIA.csproj">
+        <Platform Project="x64" />
+    </Project>
+    <Project Path="MSOfficeTest/MSOfficeTest.csproj">
+        <Platform Project="x64" />
+    </Project>
+    <Project Path="MSOfficeUIA/MSOfficeUIA.csproj">
+        <Platform Project="x64" />
+    </Project>
+</Solution>
