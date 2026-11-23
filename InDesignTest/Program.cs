@@ -23,13 +23,14 @@ namespace InDesign {
             using var app = Application.Create("InDesign.Application");
             app.Documents.Add();
 
-            CheckIndexing(app);
+             CheckIndexing(app);
 
 
             Console.WriteLine($"Application: pointer=0x{app.ComPointer:X}, missing={app.IsMissing}");
             ProbeApplication(app, true);
             ProbeApplication(app, false);
 			app.Quit();
+            app.Dispose();
 		}
 
 		static void CheckIndexing(Application app) {

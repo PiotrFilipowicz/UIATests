@@ -1,5 +1,4 @@
 ﻿using MSOfficeAdapter;
-using MSOfficeAdapter.Word;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -23,6 +22,7 @@ public static class Program {
             Console.WriteLine("=========================================================");
             Console.WriteLine(" STARTING EXTENDED INTEGRATION TESTS (.NET 10) ");
             Console.WriteLine("=========================================================\n");
+            Console.WriteLine("\n--- It's better to switch Outlook on before ---\n");
 
             // Test 1: Early invoking with late invoking fallback
             Console.WriteLine("\n--- ENGINES START: Mixed (Early Invoking + Late Invoking Fallback) ---");
@@ -40,8 +40,8 @@ public static class Program {
     public static void TestRunner(bool isStatic) {
         string suffix = isStatic ? " [Static]" : " [LateInvoke]";
 
-        ExecuteTest($"MS PowerPoint{suffix}", () => MSOfficeAdapter.PowerPoint.PowerPointTests.RunAll(isStatic), $"MS PowerPoint{suffix}"); // Leaves Excel open.
         ExecuteTest($"MS Word{suffix}", () => MSOfficeAdapter.Word.WordTests.RunAll(isStatic), $"MS Word{suffix}");
+        ExecuteTest($"MS PowerPoint{suffix}", () => MSOfficeAdapter.PowerPoint.PowerPointTests.RunAll(isStatic), $"MS PowerPoint{suffix}"); // Leaves Excel open.
         ExecuteTest($"MS Access{suffix}", () => MSOfficeAdapter.Access.AccessTests.RunAll(isStatic), $"MS Access{suffix}");
         ExecuteTest($"MS Excel{suffix}", () => MSOfficeAdapter.Excel.ExcelTests.RunAll(isStatic), $"MS Excel{suffix}");
         ExecuteTest($"MS Outlook{suffix}", () => MSOfficeAdapter.Outlook.OutlookTests.RunAll(isStatic), $"MS Outlook{suffix}");
@@ -207,14 +207,14 @@ namespace MSOfficeAdapter.Word {
             app.ComBehavior?.InvokeType = isStatic ? InvokeMode.Static : InvokeMode.Late;
             app.Visible = true;
 
-            string tempFile = Path.Combine(Path.GetTempPath(), $"CiaTest_Word_{Guid.NewGuid():N}.docx");
+            string tempFile = Path.Combine(Path.GetTempPath(), $"UIAGenTest_Word_{Guid.NewGuid():N}.docx");
 
             try {
                 Document doc = app.Documents.Add();
 
                 // 1. Heading and section style formatting
                 Paragraph p1 = doc.Content.Paragraphs.Add();
-                p1.Range.Text = "Extended CiaAdapter Analysis Report";
+                p1.Range.Text = "Extended UIAGen Analysis Report";
                 p1.Range.Font.Bold = 1;
                 p1.Range.Font.Size = 20;
                 p1.Range.Font.Name = "Arial";
