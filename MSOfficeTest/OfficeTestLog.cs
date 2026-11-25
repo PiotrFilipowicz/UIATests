@@ -13,12 +13,16 @@ internal static class OfficeTestLog {
     private static long _operationId;
 
     public static string Initialize() {
+        int processId;
+        using (Process process = Process.GetCurrentProcess()) {
+            processId = process.Id;
+        }
         string folder = Path.Combine(Path.GetTempPath(), "UiaOfficeTests");
         Directory.CreateDirectory(folder);
-        string path = Path.Combine(folder, $"office-{DateTime.UtcNow:yyyyMMdd-HHmmss}-{Environment.ProcessId}-{Guid.NewGuid():N}.tsv");
+        string path = Path.Combine(folder, $"office-{DateTime.UtcNow:yyyyMMdd-HHmmss}-{processId}-{Guid.NewGuid():N}.tsv");
         _writer = new StreamWriter(new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.Read), new UTF8Encoding(false)) { AutoFlush = true };
         _writer.WriteLine("utc\trun_ms\tthread\tscenario\toperation_id\tstate\toperation\tduration_ms\tdetail");
-        Write(0, "RUN", "Initialize", null, $"pid={Environment.ProcessId}; framework={System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription}; architecture={System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture}");
+        Write(0, "RUN", "Initialize", null, $"pid={processId}; framework={System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription}; architecture={System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture}");
         return path;
     }
 

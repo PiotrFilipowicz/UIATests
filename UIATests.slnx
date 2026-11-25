@@ -14,4 +14,7 @@
     <Project Path="MSOfficeUIA/MSOfficeUIA.csproj">
         <Platform Project="x64" />
     </Project>
+    <Project Path="PIAContainer/PIAContainer.csproj">
+        <Platform Project="x64" />
+    </Project>
 </Solution>

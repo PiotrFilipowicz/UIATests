@@ -9,6 +9,34 @@ namespace InDesign;
 internal static class DebuggerInvokingTests {
     private static readonly Type NodeType = typeof(ComProxy).Assembly.GetType("AdobeAdapter.ComGeneratedPropertyNode", throwOnError: true)!;
 
+    public static void RunInterop() {
+        const int undoModeId = 1129534797;
+        using var dispatch = new DebuggerDispatchStub();
+        Check(ComStubOps.QueryInterface(dispatch.Pointer, in ComStubOps.IID_IDispatch, out IntPtr pointer) == 0, "QueryInterface result");
+        Check(pointer == dispatch.Pointer && dispatch.ReferenceCount == 2, "QueryInterface pointer and reference");
+        Check(ComStubOps.AddRef(pointer) == 3, "AddRef reference count");
+        Check(ComStubOps.Release(pointer) == 2, "Release reference count");
+        Check(ComStubOps.Release(pointer) == 1, "QueryInterface reference released");
+
+        using (var app = new Application(dispatch.Pointer)) {
+            Check(!ComObjectExtensions.TryGetComTypeIdentity(app, out _, out _), "stub must not expose type information");
+            object staticValue = ComInvoker.DirectGet(app, "ActiveScriptUndoMode", InvokeMode.Static, undoModeId, false, "");
+            Check(Equals(staticValue, (int)idUndoModes.idScriptRequest), "static dispatch value");
+            Check(dispatch.LastInvokedId == undoModeId && dispatch.LookupCount == 0, "static dispatch identifier");
+
+            object lateValue = ComInvoker.DirectGet(app, "ActiveScriptUndoMode", InvokeMode.Late, undoModeId, false, "");
+            Check(Equals(lateValue, (int)idUndoModes.idScriptRequest), "late dispatch value");
+            Check(dispatch.LastInvokedId == DebuggerDispatchStub.DynamicUndoModeId && dispatch.LookupCount > 0, "late dispatch identifier");
+
+            dispatch.RejectStatic = true;
+            object fallbackValue = ComInvoker.DirectGet(app, "ActiveScriptUndoMode", InvokeMode.Static, undoModeId, false, "");
+            Check(Equals(fallbackValue, (int)idUndoModes.idScriptRequest), "fallback dispatch value");
+            Check(dispatch.LastInvokedId == DebuggerDispatchStub.DynamicUndoModeId && ComInvoker.InvocationContext.LastPathLabel == " [fallback]", "fallback dispatch identifier");
+        }
+        Check(dispatch.ReferenceCount == 1, "COM reference balance");
+        Console.WriteLine("PASS: COM QueryInterface, reference counts and static/late/fallback dispatch.");
+    }
+
     public static void Run() {
         using var dispatch = new DebuggerDispatchStub();
         using (var app = new Application(dispatch.Pointer)) {
@@ -67,7 +95,7 @@ internal static class DebuggerInvokingTests {
                 Console.WriteLine($"{name}: {value?.GetType().FullName ?? "null"}, {typeName}, value={value}");
                 Type declaredType = typeof(Application).GetProperty(name)!.PropertyType;
                 Check(declaredType.IsInstanceOfType(value), $"{name}: debugger lost the declared type {declaredType}");
-                Check(typeName != null && !typeName.Contains("[late]", StringComparison.Ordinal), $"{name}: unexpected late invoking in static view");
+                Check(typeName != null && typeName.IndexOf("[late]", StringComparison.Ordinal) < 0, $"{name}: unexpected late invoking in static view");
                 if (value is ComProxy proxy)
                     Console.WriteLine($"  IsLate={proxy.IsLate}, Registry={proxy.ComBehavior?.InvokeType}");
             }

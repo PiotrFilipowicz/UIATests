@@ -10,6 +10,10 @@ namespace InDesign {
                 AdobeCollectionTests.Run();
                 return;
             }
+            if (args.Length == 1 && args[0] == "--interop-only") {
+                DebuggerInvokingTests.RunInterop();
+                return;
+            }
             if (args.Length == 1 && args[0] == "--debugger-live") {
                 DebuggerInvokingTests.RunLive();
                 return;
@@ -23,24 +27,24 @@ namespace InDesign {
             using var app = Application.Create("InDesign.Application");
             app.Documents.Add();
 
-             CheckIndexing(app);
+            CheckIndexing(app);
 
 
             Console.WriteLine($"Application: pointer=0x{app.ComPointer:X}, missing={app.IsMissing}");
             ProbeApplication(app, true);
             ProbeApplication(app, false);
-			app.Quit();
+            app.Quit();
             app.Dispose();
-		}
+        }
 
-		static void CheckIndexing(Application app) {
-			// Keep the localized InDesign preset name for the name-based lookup.
-			var byObject = app.MotionPresets["Ściemnienie"];
-			var byIndex = app.MotionPresets[byObject.Index];
-			var byId = app.MotionPresets.ItemByID(byIndex.Id);
-			var previousItem = app.MotionPresets.PreviousItem(byObject);
-			var nextItem = app.MotionPresets.NextItem(byObject);
-			var firstItem = app.MotionPresets.FirstItem();
+        static void CheckIndexing(Application app) {
+            // Keep the localized InDesign preset name for the name-based lookup.
+            var byObject = app.MotionPresets["Ściemnienie"];
+            var byIndex = app.MotionPresets[byObject.Index];
+            var byId = app.MotionPresets.ItemByID(byIndex.Id);
+            var previousItem = app.MotionPresets.PreviousItem(byObject);
+            var nextItem = app.MotionPresets.NextItem(byObject);
+            var firstItem = app.MotionPresets.FirstItem();
             var lastItem = app.MotionPresets.LastItem();
             var middleItem = app.MotionPresets.MiddleItem();
             var anyItem = app.MotionPresets.AnyItem();
