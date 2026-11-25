@@ -23,7 +23,7 @@ internal sealed unsafe class DebuggerDispatchStub : IDisposable {
         public byte RejectStatic;
     }
 
-    #if NETFRAMEWORK
+#if NETFRAMEWORK
     [UnmanagedFunctionPointer(CallingConvention.StdCall)]
     private delegate int GetTypeInfoCountCallback(State* state, uint* count);
 

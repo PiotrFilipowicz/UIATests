@@ -7,26 +7,30 @@
 		<Platforms>x64</Platforms>
 		<ImplicitUsings>disable</ImplicitUsings>
 		<EnableDefaultItems>false</EnableDefaultItems>
-		<EnableDefaultCompileItems>false</EnableDefaultCompileItems>
 		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-		<DebugType>full</DebugType>
-
 		<LangVersion>latest</LangVersion>
-		<Nullable>enable</Nullable>
-		<!-- Optymalizacje rozmiaru dla konfiguracji Release -->
-		<TrimMode Condition="'$(Configuration)' == 'Release' and '$(TargetFramework)' == 'net10.0'">full</TrimMode>
-		<PublishAot Condition="'$(Configuration)' == 'Release' and '$(TargetFramework)' == 'net10.0'">true</PublishAot>
+
 	</PropertyGroup>
 
+	<PropertyGroup Condition="'$(TargetFramework)' != 'net48'">
+		<Nullable>enable</Nullable>
+		<EnableDefaultCompileItems>true</EnableDefaultCompileItems>
+		<IsAotCompatible>true</IsAotCompatible>
+		<EnableTrimAnalyzer>true</EnableTrimAnalyzer>
+		<EnableAotAnalyzer>true</EnableAotAnalyzer>
+		<DebugType>full</DebugType>
+		<TrimMode>full</TrimMode>
+		<PublishAot>true</PublishAot>
+	</PropertyGroup>
 	<ItemGroup>
-	  <Compile Include="AdobeCollectionTests.cs" />
-	  <Compile Include="DebuggerDispatchStub.cs" />
-	  <Compile Include="DebuggerInvokingTests.cs" />
-	  <Compile Include="Program.cs" />
+		<Compile Include="AdobeCollectionTests.cs" />
+		<Compile Include="DebuggerDispatchStub.cs" />
+		<Compile Include="DebuggerInvokingTests.cs" />
+		<Compile Include="Program.cs" />
 	</ItemGroup>
 
 	<ItemGroup>
-    <ProjectReference Include="..\InDesignUIA\InDesignUIA.csproj" />
-  </ItemGroup>
+		<ProjectReference Include="..\InDesignUIA\InDesignUIA.csproj" />
+	</ItemGroup>
 
 </Project>
