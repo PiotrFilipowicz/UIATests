@@ -2,25 +2,25 @@
 
 	<PropertyGroup>
 		<OutputType>Exe</OutputType>
-		<TargetFrameworks>net10.0;net48</TargetFrameworks>
+		<TargetFrameworks>net8.0;net48</TargetFrameworks>
 		<PlatformTarget>x64</PlatformTarget>
 		<Platforms>x64</Platforms>
 		<ImplicitUsings>disable</ImplicitUsings>
 		<EnableDefaultItems>false</EnableDefaultItems>
 		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 		<LangVersion>latest</LangVersion>
-
+		<DebugType>full</DebugType>
+		<EnableDefaultCompileItems>true</EnableDefaultCompileItems>
+		<Nullable>enable</Nullable>
 	</PropertyGroup>
 
-	<PropertyGroup Condition="'$(TargetFramework)' != 'net48'">
-		<Nullable>enable</Nullable>
-		<EnableDefaultCompileItems>true</EnableDefaultCompileItems>
+	<PropertyGroup Condition="'$(TargetFramework)' == 'net8.0'">
+		<RuntimeIdentifier>win-x64</RuntimeIdentifier>
+		<PublishAot>true</PublishAot>
 		<IsAotCompatible>true</IsAotCompatible>
 		<EnableTrimAnalyzer>true</EnableTrimAnalyzer>
 		<EnableAotAnalyzer>true</EnableAotAnalyzer>
-		<DebugType>full</DebugType>
 		<TrimMode>full</TrimMode>
-		<PublishAot>true</PublishAot>
 	</PropertyGroup>
 	<ItemGroup>
 		<Compile Include="AdobeCollectionTests.cs" />

@@ -1,4 +1,4 @@
-﻿using AdobeAdapter;
+﻿using Adapter.Adobe;
 using System;
 using UiaAdapter.ComRuntime;
 

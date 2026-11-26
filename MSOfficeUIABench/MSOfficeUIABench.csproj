@@ -1,0 +1,30 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<OutputType>Exe</OutputType>
+		<TargetFramework>net48</TargetFramework>
+		<PlatformTarget>x64</PlatformTarget>
+		<Platforms>x64</Platforms>
+		<ImplicitUsings>disable</ImplicitUsings>
+		<EnableDefaultItems>false</EnableDefaultItems>
+		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+		<LangVersion>latest</LangVersion>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<Reference Include="Microsoft.CSharp" />
+		<Compile Include="MSOfficeUIABench.cs" />
+		<Compile Include="Program.cs" />
+	</ItemGroup>
+
+
+	<ItemGroup>
+		<PackageReference Include="BenchmarkDotNet" Version="0.14.0" />
+	</ItemGroup>
+
+
+	<ItemGroup>
+		<ProjectReference Include="..\MSOfficeUIA\MSOfficeUIA.csproj" />
+	</ItemGroup>
+
+</Project>

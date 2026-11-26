@@ -1,19 +1,19 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
-		<TargetFrameworks>net10.0;netstandard2.0</TargetFrameworks>
+		<TargetFrameworks>net8.0;netstandard2.0</TargetFrameworks>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<PlatformTarget>x64</PlatformTarget>
 		<Platforms>x64</Platforms>
 		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 		<LangVersion>latest</LangVersion>
-	</PropertyGroup>
-	<PropertyGroup Condition="'$(TargetFramework)' != 'netstandard2.0'">
+		<DebugType>full</DebugType>
 		<Nullable>enable</Nullable>
 		<EnableDefaultCompileItems>true</EnableDefaultCompileItems>
+	</PropertyGroup>
+	<PropertyGroup Condition="'$(TargetFramework)' != 'netstandard2.0'">
 		<IsAotCompatible>true</IsAotCompatible>
 		<EnableTrimAnalyzer>true</EnableTrimAnalyzer>
 		<EnableAotAnalyzer>true</EnableAotAnalyzer>
-		<DebugType>full</DebugType>
 	</PropertyGroup>
 	<ItemGroup>
 	  <COMReference Include="Microsoft.Office.Interop.Outlook">
@@ -132,6 +132,24 @@
 	    <Lcid>0</Lcid>
 	    <Isolated>false</Isolated>
 	    <EmbedInteropTypes>false</EmbedInteropTypes>
+	  </COMReference>
+	  <COMReference Include="AutoCAD">
+	    <WrapperTool>tlbimp</WrapperTool>
+	    <VersionMinor>0</VersionMinor>
+	    <VersionMajor>1</VersionMajor>
+	    <Guid>4d6c720c-0525-4d94-841b-6d5378a564e2</Guid>
+	    <Lcid>0</Lcid>
+	    <Isolated>false</Isolated>
+	    <EmbedInteropTypes>true</EmbedInteropTypes>
+	  </COMReference>
+	  <COMReference Include="AXDBLib">
+	    <WrapperTool>tlbimp</WrapperTool>
+	    <VersionMinor>0</VersionMinor>
+	    <VersionMajor>1</VersionMajor>
+	    <Guid>0ea72311-df28-4318-a51b-92d7fc7df50b</Guid>
+	    <Lcid>0</Lcid>
+	    <Isolated>false</Isolated>
+	    <EmbedInteropTypes>true</EmbedInteropTypes>
 	  </COMReference>
 	</ItemGroup>
 </Project>

@@ -8,10 +8,16 @@
     <Project Path="InDesignUIA/InDesignUIA.csproj">
         <Platform Project="x64" />
     </Project>
+    <Project Path="MSOfficePIABench/MSOfficePIABench.csproj">
+        <Platform Project="x64" />
+    </Project>
     <Project Path="MSOfficeTest/MSOfficeTest.csproj">
         <Platform Project="x64" />
     </Project>
     <Project Path="MSOfficeUIA/MSOfficeUIA.csproj">
+        <Platform Project="x64" />
+    </Project>
+    <Project Path="MSOfficeUIABench/MSOfficeUIABench.csproj">
         <Platform Project="x64" />
     </Project>
     <Project Path="PIAContainer/PIAContainer.csproj">

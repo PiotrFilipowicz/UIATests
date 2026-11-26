@@ -1,7 +1,7 @@
 using System;
 using System.Linq;
 using System.Reflection;
-using AdobeAdapter;
+using Adapter.Adobe;
 using UiaAdapter.ComRuntime;
 
 namespace InDesign;

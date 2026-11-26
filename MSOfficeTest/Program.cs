@@ -1,10 +1,11 @@
-﻿using MSOfficeAdapter;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Threading;
+
+using Adapter.Office;
 using UiaAdapter.ComRuntime;
 
 public static class Program {
@@ -40,11 +41,11 @@ public static class Program {
     public static void TestRunner(bool isStatic) {
         string suffix = isStatic ? " [Static]" : " [LateInvoke]";
 
-        ExecuteTest($"MS Word{suffix}", () => MSOfficeAdapter.Word.WordTests.RunAll(isStatic), $"MS Word{suffix}");
-        ExecuteTest($"MS PowerPoint{suffix}", () => MSOfficeAdapter.PowerPoint.PowerPointTests.RunAll(isStatic), $"MS PowerPoint{suffix}"); // Leaves Excel open.
-        ExecuteTest($"MS Access{suffix}", () => MSOfficeAdapter.Access.AccessTests.RunAll(isStatic), $"MS Access{suffix}");
-        ExecuteTest($"MS Excel{suffix}", () => MSOfficeAdapter.Excel.ExcelTests.RunAll(isStatic), $"MS Excel{suffix}");
-        ExecuteTest($"MS Outlook{suffix}", () => MSOfficeAdapter.Outlook.OutlookTests.RunAll(isStatic), $"MS Outlook{suffix}");
+        ExecuteTest($"MS Word{suffix}", () => Adapter.Office.Word.WordTests.RunAll(isStatic), $"MS Word{suffix}");
+        ExecuteTest($"MS PowerPoint{suffix}", () => Adapter.Office.PowerPoint.PowerPointTests.RunAll(isStatic), $"MS PowerPoint{suffix}"); // Leaves Excel open.
+        ExecuteTest($"MS Access{suffix}", () => Adapter.Office.Access.AccessTests.RunAll(isStatic), $"MS Access{suffix}");
+        ExecuteTest($"MS Excel{suffix}", () => Adapter.Office.Excel.ExcelTests.RunAll(isStatic), $"MS Excel{suffix}");
+        ExecuteTest($"MS Outlook{suffix}", () => Adapter.Office.Outlook.OutlookTests.RunAll(isStatic), $"MS Outlook{suffix}");
     }
 
     private static void ValidateEmptyObjectContract() {
@@ -198,7 +199,7 @@ public static class Program {
 // =========================================================================
 // 1. ADVANCED MS WORD TESTS
 // =========================================================================
-namespace MSOfficeAdapter.Word {
+namespace Adapter.Office.Word {
     public static class WordTests {
         public static void RunAll(bool isStatic) {
             var app = OfficeTestLog.Measure("Application.Create (Word.Application)",
@@ -359,7 +360,7 @@ namespace MSOfficeAdapter.Word {
 //=========================================================================
 // 2. ADVANCED MS EXCEL TESTS
 //=========================================================================
-namespace MSOfficeAdapter.Excel {
+namespace Adapter.Office.Excel {
     public static class ExcelTests {
         public static void RunAll(bool isStatic) {
             var app = OfficeTestLog.Measure("Application.Create (Excel.Application)",
@@ -524,7 +525,7 @@ namespace MSOfficeAdapter.Excel {
 // =========================================================================
 // 3. ADVANCED MS POWERPOINT TESTS
 // =========================================================================
-namespace MSOfficeAdapter.PowerPoint {
+namespace Adapter.Office.PowerPoint {
     public static class PowerPointTests {
         public static void RunAll(bool isStatic) {
 
@@ -735,7 +736,7 @@ namespace MSOfficeAdapter.PowerPoint {
 // =========================================================================
 // 4. ADVANCED MS OUTLOOK TESTS
 // =========================================================================
-namespace MSOfficeAdapter.Outlook {
+namespace Adapter.Office.Outlook {
     public static class OutlookTests {
         public static void RunAll(bool isStatic) {
             var app = OfficeTestLog.Measure("Application.Create (Outlook.Application)",
@@ -845,7 +846,7 @@ namespace MSOfficeAdapter.Outlook {
 // =========================================================================
 // 5. ADVANCED MS ACCESS TESTS
 // =========================================================================
-namespace MSOfficeAdapter.Access {
+namespace Adapter.Office.Access {
     public static class AccessTests {
         public static void RunAll(bool isStatic) {
             var app = OfficeTestLog.Measure("Application.Create (Access.Application)",
