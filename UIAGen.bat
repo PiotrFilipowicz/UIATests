@@ -1,2 +1,4 @@
-.\UIAGen.exe -mso MSOfficeUIA Adapter.Office
-.\UIAGen.exe InDesign.Application InDesignUIA Adapter.Adobe
+.\UIAGen.exe -acad UiaCAD Adapter.AutoCAD
+.\UIAGen.exe -mso UiaMSOffice Adapter.Office
+
+.\UIAGen.exe InDesign.Application UiaInDesign Adapter.Adobe

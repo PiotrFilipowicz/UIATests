@@ -1,11 +1,11 @@
-using System;
+﻿using System;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Text;
 
 /// <summary>Immediately flushed journal: a START without END/ERROR identifies a blocked call.</summary>
-internal static class OfficeTestLog {
+public static class TestLog {
     private static readonly object Sync = new();
     private static readonly Stopwatch RunClock = Stopwatch.StartNew();
     private static StreamWriter? _writer;
@@ -17,7 +17,7 @@ internal static class OfficeTestLog {
         using (Process process = Process.GetCurrentProcess()) {
             processId = process.Id;
         }
-        string folder = Path.Combine(Path.GetTempPath(), "UiaOfficeTests");
+        string folder = Path.Combine(Path.GetTempPath(), "UiaTests");
         Directory.CreateDirectory(folder);
         string path = Path.Combine(folder, $"office-{DateTime.UtcNow:yyyyMMdd-HHmmss}-{processId}-{Guid.NewGuid():N}.tsv");
         _writer = new StreamWriter(new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.Read), new UTF8Encoding(false)) { AutoFlush = true };
@@ -36,7 +36,8 @@ internal static class OfficeTestLog {
             T result = action();
             Write(id, "END", operation, clock.Elapsed.TotalMilliseconds, "");
             return result;
-        } catch (Exception exception) {
+        }
+        catch (Exception exception) {
             Write(id, "ERROR", operation, clock.Elapsed.TotalMilliseconds,
                 $"HRESULT=0x{exception.HResult:X8}; {exception}");
             throw;

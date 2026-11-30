@@ -23,18 +23,20 @@ namespace OfficeBenchmarks {
         public void Setup() => _tempPdf = Path.Combine(Path.GetTempPath(), "uia_bench_word.pdf");
 
         [Benchmark, STAThread]
-        public void Word_Create500Paragraphs_AndExportPdf() {
+        public void Word_Create1000Paragraphs_AndExportPdf() {
             Word.Application app = null;
             try {
-                app = Word.Application.Create("Word.Application");
-                var docs = app.Documents;
-                var doc = docs.Add();
+                app = new Word.Application();
+                var doc = app.Documents.Add();
                 var range = doc.Content;
-
-                // Batched string insert vs. 500 separate Paragraphs.Add() calls
-                var text = string.Join("\r", new string[500]).Replace("\0", "Benchmark paragraph line.");
-                range.Text = text;
-
+                for (int i = 0; i < 1000; i++) {
+                    // 1. Wywołanie COM: ustawienie tekstu na końcu zakresu
+                    range.Text = $"Benchmark paragraph line {i + 1}.";
+                    // 2. Wywołanie COM: wstawienie znaku nowego akapitu (tworzy nową linijkę)
+                    range.InsertParagraphAfter();
+                    // 3. Wywołanie COM: przesunięcie zakresu na sam koniec dokumentu przed kolejną iteracją
+                    range.Collapse(Word.WdCollapseDirection.wdCollapseEnd);
+                }
                 doc.ExportAsFixedFormat(_tempPdf, Word.WdExportFormat.wdExportFormatPDF);
                 doc.Close(Word.WdSaveOptions.wdDoNotSaveChanges);
             }
@@ -67,7 +69,7 @@ namespace OfficeBenchmarks {
             Excel.Application app = null;
 
             try {
-                app = Excel.Application.Create("Excel.Application");
+                app = new Excel.Application();
 
                 app.Visible = false;
                 app.ScreenUpdating = false;
@@ -117,13 +119,13 @@ namespace OfficeBenchmarks {
         private string _tempPdf;
 
         [GlobalSetup]
-        public void Setup() => _tempPdf = Path.Combine(Path.GetTempPath(), "uia_bench_ppt.pdf");
+        public void Setup() => _tempPdf = Path.Combine(Path.GetTempPath(), "uia_bench_ppt.");
 
         [Benchmark, STAThread]
         public void PowerPoint_Create30Slides_AndExportPdf() {
             PowerPoint.Application app = null;
             try {
-                app = PowerPoint.Application.Create("PowerPoint.Application");
+                app = new PowerPoint.Application();
                 var presentations = app.Presentations;
                 var pres = presentations.Add(Adapter.Office.Office.MsoTriState.msoFalse); // Headless window
                 var slides = pres.Slides;
@@ -154,7 +156,7 @@ namespace OfficeBenchmarks {
             Outlook.Application app = null;
 
             try {
-                app = Outlook.Application.Create("Outlook.Application");
+                app = new Outlook.Application();
                 var ns = app.GetNamespace("MAPI");
                 var inbox = ns.GetDefaultFolder(Outlook.OlDefaultFolders.olFolderInbox);
                 var tracker = app.ComBehavior!.Tracker;
@@ -177,7 +179,7 @@ namespace OfficeBenchmarks {
         public int Outlook_EnumerateInbox_Table() {
             Outlook.Application app = null;
             try {
-                app = Outlook.Application.Create("Outlook.Application");
+                app = new Outlook.Application();
                 var ns = app.GetNamespace("MAPI");
                 var inbox = ns.GetDefaultFolder(Outlook.OlDefaultFolders.olFolderInbox);
                 var table = inbox.GetTable();
@@ -215,7 +217,7 @@ namespace OfficeBenchmarks {
                 if (File.Exists(_dbPath))
                     File.Delete(_dbPath);
 
-                app = Access.Application.Create("Access.Application");
+                app = new Access.Application();
                 app.NewCurrentDatabase(_dbPath);
                 app.CurrentDb().Execute("CREATE TABLE BenchItems (Id COUNTER PRIMARY KEY, Label TEXT(100))");
                 app.CloseCurrentDatabase();
@@ -229,7 +231,7 @@ namespace OfficeBenchmarks {
         public void Access_Insert1000Rows_DaoTransaction() {
             Access.Application app = null;
             try {
-                app = Access.Application.Create("Access.Application");
+                app = new Access.Application();
                 app.Visible = false;
                 app.OpenCurrentDatabase(_dbPath);
                 Adapter.Office.DAO.Database db = app.CurrentDb();

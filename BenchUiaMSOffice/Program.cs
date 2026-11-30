@@ -19,7 +19,7 @@ public class Program {
 
         var wordBenchmarks = new OfficeBenchmarks.WordBench();
         wordBenchmarks.Setup();
-        wordBenchmarks.Word_Create500Paragraphs_AndExportPdf();
+        wordBenchmarks.Word_Create1000Paragraphs_AndExportPdf();
 
         var powerPointBenchmarks = new OfficeBenchmarks.PowerPointBench();
         powerPointBenchmarks.Setup();

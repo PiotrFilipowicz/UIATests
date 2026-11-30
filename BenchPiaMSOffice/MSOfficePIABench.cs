@@ -3,7 +3,8 @@ using BenchmarkDotNet.Engines;
 using BenchmarkDotNet.Running;
 using Microsoft.Diagnostics.Tracing.Parsers.MicrosoftWindowsWPF;
 using Microsoft.Office.Core;
-using Microsoft.Office.Interop.Outlook;
+//using Microsoft.Office.Interop.Outlook;
+//using Microsoft.Office.Interop.Word;
 using System;
 using System.IO;
 using System.Runtime.InteropServices;
@@ -11,6 +12,7 @@ using Access = Microsoft.Office.Interop.Access;
 using Excel = Microsoft.Office.Interop.Excel;
 using PowerPoint = Microsoft.Office.Interop.PowerPoint;
 using Word = Microsoft.Office.Interop.Word;
+using Outlook = Microsoft.Office.Interop.Outlook;
 
 namespace OfficeBenchmarks {
     internal static class ComHelper {
@@ -36,7 +38,7 @@ namespace OfficeBenchmarks {
         public void Setup() => _tempPdf = Path.Combine(Path.GetTempPath(), "pia_bench_word.pdf");
 
         [Benchmark, STAThread]
-        public void Word_Create500Paragraphs_AndExportPdf() {
+        public void Word_Create1000Paragraphs_AndExportPdf() {
             Word.Application app = null;
             Word.Documents docs = null;
             Word.Document doc = null;
@@ -47,10 +49,16 @@ namespace OfficeBenchmarks {
                 docs = app.Documents;
                 doc = docs.Add();
                 range = doc.Content;
+                Word.Bookmark bookmark = doc.Bookmarks.Add("UiaTestBookmark");
 
-                // Batched string insert vs. 500 separate Paragraphs.Add() calls
-                var text = string.Join("\r", new string[500]).Replace("\0", "Benchmark paragraph line.");
-                range.Text = text;
+                for (int i = 0; i < 1000; i++) {
+                    // 1. Wywołanie COM: ustawienie tekstu na końcu zakresu
+                    range.Text = $"Benchmark paragraph line {i + 1}.";
+                    // 2. Wywołanie COM: wstawienie znaku nowego akapitu (tworzy nową linijkę)
+                    range.InsertParagraphAfter();
+                    // 3. Wywołanie COM: przesunięcie zakresu na sam koniec dokumentu przed kolejną iteracją
+                    range.Collapse(Word.WdCollapseDirection.wdCollapseEnd);
+                }
 
                 doc.ExportAsFixedFormat(_tempPdf, Word.WdExportFormat.wdExportFormatPDF);
                 doc.Close(Word.WdSaveOptions.wdDoNotSaveChanges);
@@ -184,18 +192,18 @@ namespace OfficeBenchmarks {
     public class OutlookBench {
         [Benchmark, STAThread]
         public int Outlook_EnumerateInbox_ItemsLoop() {
-            Application app = null;
-            NameSpace ns = null;
-            MAPIFolder inbox = null;
-            Items items = null;
+            Outlook.Application app = null;
+            Outlook.NameSpace ns = null;
+            Outlook.MAPIFolder inbox = null;
+            Outlook.Items items = null;
 
             try {
-                app = new Application();
+                app = new Outlook.Application();
                 ns = app.GetNamespace("MAPI");
-                inbox = ns.GetDefaultFolder(OlDefaultFolders.olFolderInbox);
+                inbox = ns.GetDefaultFolder(Outlook.OlDefaultFolders.olFolderInbox);
                 items = inbox.Items;
                 foreach (var item in items) {
-                    if (item is MailItem mail)
+                    if (item is Outlook.MailItem mail)
                         _ = mail.Subject;
                     ComHelper.Release(item);
                 }
@@ -208,20 +216,20 @@ namespace OfficeBenchmarks {
 
         [Benchmark(Baseline = true), STAThread]
         public int Outlook_EnumerateInbox_Table() {
-            Application app = null;
-            NameSpace ns = null;
-            MAPIFolder inbox = null;
-            Table table = null;
+            Outlook.Application app = null;
+            Outlook.NameSpace ns = null;
+            Outlook.MAPIFolder inbox = null;
+            Outlook.Table table = null;
 
             try {
-                app = new Application();
+                app = new Outlook.Application();
                 ns = app.GetNamespace("MAPI");
-                inbox = ns.GetDefaultFolder(Microsoft.Office.Interop.Outlook.OlDefaultFolders.olFolderInbox);
+                inbox = ns.GetDefaultFolder(Outlook.OlDefaultFolders.olFolderInbox);
                 table = inbox.GetTable();
 
                 int count = 0;
                 while (!table.EndOfTable) {
-                    Row row = table.GetNextRow();
+                    Outlook.    Row row = table.GetNextRow();
                     ComHelper.Release(row);
                     count++;
                 }

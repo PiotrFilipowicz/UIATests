@@ -17,8 +17,12 @@
 		<Compile Include="MSOfficePIABench.cs" />
 		<Compile Include="Program.cs" />
 	</ItemGroup>
-
 	
+	<ItemGroup Condition="'$(TargetFramework)' == 'net48'">
+		<PackageReference Include="System.Reflection.Metadata" Version="8.0.0" />
+	</ItemGroup>
+
+
 	<ItemGroup>
 		<PackageReference Include="BenchmarkDotNet" Version="0.14.0" />
 		<COMReference Include="Microsoft.Office.Interop.Outlook">

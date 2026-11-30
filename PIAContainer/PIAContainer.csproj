@@ -34,15 +34,6 @@
 	    <Isolated>false</Isolated>
 	    <EmbedInteropTypes>false</EmbedInteropTypes>
 	  </COMReference>
-	  <COMReference Include="Microsoft.Office.Core">
-	    <WrapperTool>tlbimp</WrapperTool>
-	    <VersionMinor>8</VersionMinor>
-	    <VersionMajor>2</VersionMajor>
-	    <Guid>2df8d04c-5bfa-101b-bde5-00aa0044de52</Guid>
-	    <Lcid>0</Lcid>
-	    <Isolated>false</Isolated>
-	    <EmbedInteropTypes>false</EmbedInteropTypes>
-	  </COMReference>
 	  <COMReference Include="Microsoft.Office.Interop.PowerPoint">
 	    <WrapperTool>tlbimp</WrapperTool>
 	    <VersionMinor>12</VersionMinor>
@@ -148,6 +139,15 @@
 	    <VersionMajor>1</VersionMajor>
 	    <Guid>0ea72311-df28-4318-a51b-92d7fc7df50b</Guid>
 	    <Lcid>0</Lcid>
+	    <Isolated>false</Isolated>
+	    <EmbedInteropTypes>true</EmbedInteropTypes>
+	  </COMReference>
+	  <COMReference Include="Microsoft.Office.Core">
+	    <VersionMinor>8</VersionMinor>
+	    <VersionMajor>2</VersionMajor>
+	    <Guid>2df8d04c-5bfa-101b-bde5-00aa0044de52</Guid>
+	    <Lcid>0</Lcid>
+	    <WrapperTool>tlbimp</WrapperTool>
 	    <Isolated>false</Isolated>
 	    <EmbedInteropTypes>true</EmbedInteropTypes>
 	  </COMReference>

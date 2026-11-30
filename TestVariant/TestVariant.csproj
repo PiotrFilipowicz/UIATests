@@ -23,12 +23,10 @@
 		<TrimMode>full</TrimMode>
 	</PropertyGroup>
 	<ItemGroup>
-		<Compile Include="Program.cs" />
-		<Compile Include="OfficeTestLog.cs" />
+		<Compile Include="TestVariant.cs" />
 	</ItemGroup>
-
 	<ItemGroup>
-		<ProjectReference Include="..\MSOfficeUIA\MSOfficeUIA.csproj" />
+	  <ProjectReference Include="..\UiaMSOffice\UiaMSOffice.csproj" />
 	</ItemGroup>
 
 </Project>

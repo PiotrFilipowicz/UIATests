@@ -85,7 +85,7 @@ internal static class DebuggerInvokingTests {
     }
 
     public static void RunLive() {
-        using var app = Application.Create("InDesign.Application");
+        using var app = new Application();
         try {
             Console.WriteLine($"InvokeType={app.ComBehavior!.InvokeType}, IsLate={app.IsLate}");
             foreach (string name in new[] { "ActiveScriptUndoMode", "ActiveWindow", "AlignDistributePreferences", "AllCellStyles", "AllCharacterStyles", "AllObjectStyles", "AllParagraphStyles" }) {

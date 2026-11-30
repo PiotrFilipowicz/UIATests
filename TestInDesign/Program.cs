@@ -24,7 +24,7 @@ namespace InDesign {
                 return;
             }
 
-            using var app = Application.Create("InDesign.Application");
+            using var app = new Application();
             app.Documents.Add();
 
             CheckIndexing(app);

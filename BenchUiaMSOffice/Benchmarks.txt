@@ -7,7 +7,7 @@
 | Outlook_EnumerateInbox_ItemsLoop     | 6.808 s | 0.4911 s |     144 KB |  100% |
 | Outlook_EnumerateInbox_Table         | 4.157 s | 0.4326 s |      40 KB |  100% |
 | PowerPoint_Create30Slides_AndExport  | 5.281 s | 0.1735 s |      16 KB |  100% |
-| Word_Create500Paragraphs_AndExport   | 3.510 s | 3.0750 s |          - |  100% |
+| Word_Create1000Paragraphs_AndExport  | 8.266 s | 0.3012 s |     192 KB |  100% |
 |--------------------------------------------------------------------------------|
 
 |--------------------------------------------------------------------------------|
@@ -19,7 +19,7 @@
 | Outlook_EnumerateInbox_ItemsLoop     | 3.381 s | 0.3094 s |     744 KB |   50% |
 | Outlook_EnumerateInbox_Table         | 1.186 s | 0.1379 s |     760 KB |   29% |
 | PowerPoint_Create30Slides_AndExport  | 4.619 s | 0.1479 s |     136 KB |   89% |
-| Word_Create500Paragraphs_AndExport   | 3.248 s | 1.533 s  |      16 KB |   93% |
+| Word_Create1000Paragraphs_AndExport  | 9.080 s | 2.542 s  |     512 KB |  110% |
 |--------------------------------------------------------------------------------|
 
 Patrząc na te liczby jak na komunikację out-of-process COM (gdzie z definicji największy koszt siedzi po stronie samego EXCEL.EXE, OUTLOOK.EXE i MSACCESS.EXE), te wyniki są w kilku miejscach zaskakująco dobre:
@@ -34,8 +34,8 @@ To jest świetny wynik, bo pokazuje, że w PIA spory procent czasu ucieka na wew
 Excel_WriteCells_Batched2DArray (103%, czyli praktycznie remis: 1,58 s vs 1,63 s w granicach błędu ~0,2 s) — tu jest jedno wywołanie COM z całą tablicą 2D i 99% czasu zajmuje sam Excel, za to UIA zaalokowało prawie 3× mniej pamięci (48 KB vs 128 KB).
 PowerPoint_Create30Slides_AndExport (89%) i Word_Create500Paragraphs_AndExport (93%) — tu większość czasu zjada sam silnik renderingu/eksportu plików na dysk, a nie warstwa wywołań COM. (Przy okazji w Word widać gigantyczny błąd pomiaru Error = 3,075 s przy Mean = 3,510 s w PIA — któreś pojedyncze uruchomienie Worda musiało mocno przyciąć na starcie/zapisie).
 3. Ciekawe spostrzeżenie o kolumnie Allocated
-Warto odnotować dwie rzeczy na temat alokacji (2,25 MB w Accessie, 1,89 MB w Excelu, 904 KB – 1,13 MB w Outlooku):
-BenchmarkDotNet mierzy tylko zarządzaną stertę .NET — nie pokazuje alokacji natywnych C++ robionych przez CLR dla struktur RCW i proxy w PIA (stąd przy Wordzie wyszło nawet -).
+Warto odnotować dwie rzeczy na temat alokacji (1,85 MB w Accessie, 1,61 MB w Excelu, 744 KB – 760 KB w Outlooku):
+BenchmarkDotNet mierzy tylko zarządzaną stertę .NET — nie pokazuje alokacji natywnych C++ robionych przez CLR dla struktur RCW i proxy w PIA.
 Skąd w UIA bierze się ~1–2 MB w pętlach na 1000 operacji?
 Przeliczając: 2,25 MB / 1000 wierszy to ok. 2,2 KB na iterację. Wprawdzie przy operacjach trwających kilka sekund to żaden problem dla GC, ale gdyby kiedyś chciał Pan zejść z alokacjami poniżej PIA, głównymi podejrzanymi w takim wzorcu są zazwyczaj:
 tworzenie nowego managed wrappera (ComProxy/Field) w każdej iteracji + powiększanie listy w Trackerze (jeśli pętla była bez MoveCheckPoint),
