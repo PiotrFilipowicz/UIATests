@@ -1,25 +1,31 @@
+#if NETFRAMEWORK
 using System;
-using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-using Adapter.Adobe;
 using UiaAdapter.ComRuntime;
 
-namespace InDesign;
+namespace Adapter.Adobe.InDesign;
 
 internal sealed unsafe class DebuggerDispatchStub : IDisposable {
     private const int UndoModeId = 1129534797;
     private const int CellStylesId = 1348559731;
     private const int IndexId = 1885955192;
+    private const int CountId = 1668183141;
+    private const int FirstItemId = 1718186611;
+    private const int LastItemId = 1818325876;
+    private const int MiddleItemId = 1835623524;
+    private const int AnyItemId = 1634629920;
     internal const int DynamicUndoModeId = 9001;
     private const int DynamicCellStylesId = 9002;
     internal const int DynamicItemId = 9003;
     private const int MemberNotFound = unchecked((int)0x80020003);
+    internal const ushort DispatchMethodOrPropertyGet = 3;
 
     private struct State {
         public void** VTable;
         public int References;
         public int Lookups;
         public int LastInvokedId;
+        public ushort LastInvokeFlags;
         public byte RejectStatic;
     }
 
@@ -42,6 +48,7 @@ internal sealed unsafe class DebuggerDispatchStub : IDisposable {
     public int LookupCount => _state->Lookups;
     public bool RejectStatic { set => _state->RejectStatic = value ? (byte)1 : (byte)0; }
     public int LastInvokedId => _state->LastInvokedId;
+    public ushort LastInvokeFlags => _state->LastInvokeFlags;
 
     public DebuggerDispatchStub() {
 #if NETFRAMEWORK
@@ -103,7 +110,7 @@ internal sealed unsafe class DebuggerDispatchStub : IDisposable {
         return 0;
     }
 
-    #if !NETFRAMEWORK
+#if !NETFRAMEWORK
     [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvStdcall) })]
 #endif
     private static uint AddRef(State* state) => (uint)++state->References;
@@ -129,7 +136,7 @@ internal sealed unsafe class DebuggerDispatchStub : IDisposable {
         return unchecked((int)0x80004001);
     }
 
-    #if !NETFRAMEWORK
+#if !NETFRAMEWORK
     [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvStdcall) })]
 #endif
     private static int GetIdsOfNames(State* state, Guid* iid, char** names, uint count, uint lcid, int* result) {
@@ -143,15 +150,24 @@ internal sealed unsafe class DebuggerDispatchStub : IDisposable {
         return *result == -1 ? unchecked((int)0x80020006) : 0;
     }
 
-    #if !NETFRAMEWORK
+#if !NETFRAMEWORK
     [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvStdcall) })]
 #endif
     private static int Invoke(State* state, int id, Guid* iid, uint lcid, ushort flags, void* parameters, byte* result, void* exception, uint* argumentError) {
         state->LastInvokedId = id;
+        state->LastInvokeFlags = flags;
         if (state->RejectStatic != 0 && id == UndoModeId)
             return MemberNotFound;
         if (id is CellStylesId or DynamicCellStylesId) {
             *(ushort*)result = 9; // VT_DISPATCH owns one reference to the returned collection.
+            *(IntPtr*)(result + 8) = (IntPtr)state;
+            state->References++;
+            return 0;
+        }
+        if (id is FirstItemId or LastItemId or MiddleItemId or AnyItemId) {
+            if (flags != DispatchMethodOrPropertyGet)
+                return MemberNotFound;
+            *(ushort*)result = 9;
             *(IntPtr*)(result + 8) = (IntPtr)state;
             state->References++;
             return 0;
@@ -161,6 +177,9 @@ internal sealed unsafe class DebuggerDispatchStub : IDisposable {
             case UndoModeId:
             case DynamicUndoModeId:
                 value = (int)idUndoModes.idScriptRequest;
+                break;
+            case CountId:
+                value = 1;
                 break;
             case IndexId:
                 value = -42;
@@ -177,3 +196,4 @@ internal sealed unsafe class DebuggerDispatchStub : IDisposable {
         return 0;
     }
 }
+#endif

@@ -240,10 +240,8 @@ namespace Adapter.AutoCAD {
 
         private static void TestAdvancedAutoCADFeatures(AcadDocument doc, AcadModelSpace ms, AcadLine line, AcadCircle circle, AcadLWPolyline pline) {
             // 1. GetBoundingBox (ByRef SAFEARRAY(VT_R8) outputs)
-            line.GetBoundingBox(out object minPt, out object maxPt);
-            if (minPt is not double[] minArr || minArr.Length != 3 ||
-                maxPt is not double[] maxArr || maxArr.Length != 3 ||
-                maxArr[0] < minArr[0]) {
+            line.GetBoundingBox(out double[] minArr, out double[] maxArr);
+            if (minArr.Length != 3 || maxArr.Length != 3 || maxArr[0] < minArr[0]) {
                 throw new Exception("AutoCAD GetBoundingBox (ByRef SAFEARRAY) failed.");
             }
 
@@ -260,9 +258,8 @@ namespace Adapter.AutoCAD {
             object[] xVals = { "UIA_APP", "MetadataPayload", 99.5 };
             circle.SetXData(xTypes, xVals);
 
-            circle.GetXData("UIA_APP", out object outTypesRaw, out object outValsRaw);
-            if (outTypesRaw is not short[] outTypes || outTypes.Length != 3 ||
-                outValsRaw is not object[] outVals || Math.Abs(Convert.ToDouble(outVals[2]) - 99.5) > 0.001) {
+            circle.GetXData("UIA_APP", out short[] outTypesRaw, out object[] outValsRaw);
+            if (outTypesRaw.Length != 3 || outValsRaw.Length != 3 || Math.Abs(Convert.ToDouble(outValsRaw[2]) - 99.5) > 0.001) {
                 throw new Exception("AutoCAD SetXData/GetXData round-trip failed.");
             }
 
@@ -341,7 +338,7 @@ namespace Adapter.AutoCAD {
                 //3. * *Same obiekty COM(`allDispatches`)** → zamienia na `SAFEARRAY(VT_DISPATCH)`.
                 //4. * *We wszytkich innych przypadkach powstaje SAFEARRAY(VT_VARIANT)
                 // FilterData accepts SAFEARRAY(VT_VARIANT)
-                filteredSet.Select(AcSelect.acSelectionSetAll, FilterType: filterType, FilterData: new ComVariantArray("CIRCLE"));
+                filteredSet.Select(AcSelect.acSelectionSetAll, FilterType: filterType, FilterData: new string[] { "CIRCLE" });
                 if (filteredSet.Count < 1) {
                     throw new Exception("Filtered SelectionSet for CIRCLE returned 0 items.");
                 }
@@ -354,10 +351,9 @@ namespace Adapter.AutoCAD {
             AcadXRecord xrec = doc.Dictionaries.Add("UIA_DICT").AddXRecord("UIA_REC");
             string unicodePayload = "Zażółć gęślą jaźń 🚀";
             xrec.SetXRecordData(new short[] { 1, 40, 70 }, new object[] { unicodePayload, 123.456, (short)42 });
-            xrec.GetXRecordData(out object xrTypesRaw, out object xrValsRaw);
-            if (xrTypesRaw is not short[] xrTypes || xrTypes.Length != 3 ||
-                xrValsRaw is not object[] xrVals || Convert.ToString(xrVals[0]) != unicodePayload ||
-                Math.Abs(Convert.ToDouble(xrVals[1]) - 123.456) > 0.001 || Convert.ToInt16(xrVals[2]) != 42) {
+            xrec.GetXRecordData(out short[] xrTypesRaw, out object[] xrValsRaw);
+            if (xrTypesRaw.Length != 3 || xrValsRaw.Length != 3 || Convert.ToString(xrValsRaw[0]) != unicodePayload ||
+                Math.Abs(Convert.ToDouble(xrValsRaw[1]) - 123.456) > 0.001 || Convert.ToInt16(xrValsRaw[2]) != 42) {
                 throw new Exception("AcadXRecord SetXRecordData/GetXRecordData failed.");
             }
 

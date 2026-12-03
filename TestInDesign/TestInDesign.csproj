@@ -2,7 +2,7 @@
 
 	<PropertyGroup>
 		<OutputType>Exe</OutputType>
-		<TargetFrameworks>net8.0;net48</TargetFrameworks>
+		<TargetFrameworks>net10.0;net8.0;net48</TargetFrameworks>
 		<PlatformTarget>x64</PlatformTarget>
 		<Platforms>x64</Platforms>
 		<ImplicitUsings>disable</ImplicitUsings>
@@ -14,7 +14,7 @@
 		<Nullable>enable</Nullable>
 	</PropertyGroup>
 
-	<PropertyGroup Condition="'$(TargetFramework)' == 'net8.0'">
+	<PropertyGroup Condition="'$(TargetFramework)' != 'net48'">
 		<RuntimeIdentifier>win-x64</RuntimeIdentifier>
 		<PublishAot>true</PublishAot>
 		<IsAotCompatible>true</IsAotCompatible>
@@ -23,13 +23,13 @@
 		<TrimMode>full</TrimMode>
 	</PropertyGroup>
 	<ItemGroup>
-		<Compile Include="AdobeCollectionTests.cs" />
+		<Compile Include="AdobeCollectionTest.cs" />
 		<Compile Include="DebuggerDispatchStub.cs" />
 		<Compile Include="DebuggerInvokingTests.cs" />
 		<Compile Include="Program.cs" />
 	</ItemGroup>
 	<ItemGroup>
-	  <ProjectReference Include="..\UiaInDesign\UiaInDesign.csproj" />
+	  <ProjectReference Include="..\UiaAdobe\UiaAdobe.csproj" />
 	</ItemGroup>
 
 </Project>

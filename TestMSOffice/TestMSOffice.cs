@@ -125,7 +125,6 @@ namespace Adapter.Office.Word {
             finally {
                 Console.Write("Quit... ");
                 TestLog.Measure("Application.Quit", () => app.Quit(WdSaveOptions.wdDoNotSaveChanges));
-                TestLog.Measure("Application.Dispose", () => app.Dispose());
                 if (File.Exists(tempFile))
                     File.Delete(tempFile);
             }
@@ -728,6 +727,7 @@ namespace Adapter.Office.PowerPoint {
 
                 pres.Slides[2].Layout = PpSlideLayout.ppLayoutObject;
                 pres.SaveAs(FileName: tempFile, FileFormat: PpSaveAsFileType.ppSaveAsDefault);
+                pres.Saved = Office.MsoTriState.msoTrue; //If changes are already saved (or should be discarded), explicitly mark the presentation as saved before closing
                 pres.Close();
             }
             finally {
@@ -1044,7 +1044,6 @@ namespace Adapter.Office.Access {
                 currentDb?.Dispose();
                 Console.Write("Quit... ");
                 TestLog.Measure("Application.Quit", () => app.Quit(AcQuitOption.acQuitSaveNone));
-                TestLog.Measure("Application.Dispose", () => app.Dispose());
 
                 if (File.Exists(tempDbPath))
                     File.Delete(tempDbPath);

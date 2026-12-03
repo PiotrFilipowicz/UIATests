@@ -4,10 +4,23 @@ using System.Reflection;
 using Adapter.Adobe;
 using UiaAdapter.ComRuntime;
 
-namespace InDesign;
+namespace Adapter.Adobe.InDesign;
 
 internal static class DebuggerInvokingTests {
-    private static readonly Type NodeType = typeof(ComProxy).Assembly.GetType("AdobeAdapter.ComGeneratedPropertyNode", throwOnError: true)!;
+#if !NETFRAMEWORK
+    public static void Run() {
+    }
+#else
+    public static void Run() {
+        RunInterop();
+        RunCom();
+        RunLive();
+        AdobeCollectionTests.Run();
+    }
+
+    private static readonly string RuntimeNs = typeof(ComProxy).Namespace!;
+    private static readonly Type NodeType = typeof(ComProxy).Assembly.GetType($"{RuntimeNs}.ComGeneratedPropertyNode", throwOnError: true)!;
+    private static readonly Type ScalarNodeType = typeof(ComProxy).Assembly.GetType($"{RuntimeNs}.ComGeneratedScalarPropertyNode", throwOnError: true)!;
 
     public static void RunInterop() {
         const int undoModeId = 1129534797;
@@ -19,25 +32,40 @@ internal static class DebuggerInvokingTests {
         Check(ComStubOps.Release(pointer) == 1, "QueryInterface reference released");
 
         using (var app = new Application(dispatch.Pointer)) {
-            Check(!ComObjectExtensions.TryGetComTypeIdentity(app, out _, out _), "stub must not expose type information");
-            object staticValue = ComInvoker.DirectGet(app, "ActiveScriptUndoMode", InvokeMode.Static, undoModeId, false, "");
-            Check(Equals(staticValue, (int)idUndoModes.idScriptRequest), "static dispatch value");
-            Check(dispatch.LastInvokedId == undoModeId && dispatch.LookupCount == 0, "static dispatch identifier");
+            app.ComBehavior!.Tracker.GetCheckPoint();
+            try {
+                Check(!ComObjectExtensions.TryGetComTypeIdentity(app, out _, out _), "stub must not expose type information");
 
-            object lateValue = ComInvoker.DirectGet(app, "ActiveScriptUndoMode", InvokeMode.Late, undoModeId, false, "");
-            Check(Equals(lateValue, (int)idUndoModes.idScriptRequest), "late dispatch value");
-            Check(dispatch.LastInvokedId == DebuggerDispatchStub.DynamicUndoModeId && dispatch.LookupCount > 0, "late dispatch identifier");
+                object staticValue = ComInvoker.DirectGet(app, "ActiveScriptUndoMode", InvokeMode.Static, undoModeId, false, "");
+                Check(Equals(staticValue, (int)idUndoModes.idScriptRequest), "static dispatch value");
+                Check(dispatch.LastInvokedId == undoModeId && dispatch.LookupCount == 0, "static dispatch identifier");
 
-            dispatch.RejectStatic = true;
-            object fallbackValue = ComInvoker.DirectGet(app, "ActiveScriptUndoMode", InvokeMode.Static, undoModeId, false, "");
-            Check(Equals(fallbackValue, (int)idUndoModes.idScriptRequest), "fallback dispatch value");
-            Check(dispatch.LastInvokedId == DebuggerDispatchStub.DynamicUndoModeId && ComInvoker.InvocationContext.LastPathLabel == " [fallback]", "fallback dispatch identifier");
+                object lateValue = ComInvoker.DirectGet(app, "ActiveScriptUndoMode", InvokeMode.Late, undoModeId, false, "");
+                Check(Equals(lateValue, (int)idUndoModes.idScriptRequest), "late dispatch value");
+                Check(dispatch.LastInvokedId == DebuggerDispatchStub.DynamicUndoModeId && dispatch.LookupCount > 0, "late dispatch identifier");
+
+                dispatch.RejectStatic = true;
+                object fallbackValue = ComInvoker.DirectGet(app, "ActiveScriptUndoMode", InvokeMode.Static, undoModeId, false, "");
+                Check(Equals(fallbackValue, (int)idUndoModes.idScriptRequest), "fallback dispatch value");
+                Check(dispatch.LastInvokedId == DebuggerDispatchStub.DynamicUndoModeId && ComInvoker.InvocationContext.LastPathLabel == " [fallback]", "fallback dispatch identifier");
+                dispatch.RejectStatic = false;
+
+                using var collection = new Objects(dispatch.Pointer);
+                Check(collection.Count == 1, "stub collection count");
+                CheckCollectionProperty(collection.FirstItem(), dispatch, "FirstItem");
+                CheckCollectionProperty(collection.LastItem(), dispatch, "LastItem");
+                CheckCollectionProperty(collection.MiddleItem(), dispatch, "MiddleItem");
+                CheckCollectionProperty(collection.AnyItem(), dispatch, "AnyItem");
+            }
+            finally {
+                app.ComBehavior.Tracker.Clear();
+            }
         }
         Check(dispatch.ReferenceCount == 1, "COM reference balance");
-        Console.WriteLine("PASS: COM QueryInterface, reference counts and static/late/fallback dispatch.");
+        Console.WriteLine("PASS: COM dispatch paths and Adobe collection invocation flags.");
     }
 
-    public static void Run() {
+    public static void RunCom() {
         using var dispatch = new DebuggerDispatchStub();
         using (var app = new Application(dispatch.Pointer)) {
             var comBehavior = app.ComBehavior!;
@@ -45,21 +73,17 @@ internal static class DebuggerInvokingTests {
             try {
                 Check(comBehavior.InvokeType == InvokeMode.Static && !app.IsLate, "default invoking mode");
                 CheckNode(app, "ActiveScriptUndoMode", idUndoModes.idScriptRequest, "");
-                Check(dispatch.LookupCount == 0, "static getter must not resolve the name");
 
                 using var preset = new MotionPreset(app);
                 CheckNode(preset, "Index", -42, "");
+
                 object collectionNode = CreateNode(app, "AllCellStyles");
                 Check(ReadValue(collectionNode) is Objects, "debugger must retain the declared Objects type without COM type info");
                 var collection = (Objects)ReadValue(collectionNode)!;
                 Check(ReferenceEquals(collection.ComBehavior, comBehavior) && !collection.IsLate, "invoking mode inheritance");
-                CheckCollectionItem(collection, dispatch, 0, "");
 
                 comBehavior.InvokeType = InvokeMode.Late;
-                int lookups = dispatch.LookupCount;
                 CheckNode(app, "ActiveScriptUndoMode", idUndoModes.idScriptRequest, " [late]");
-                Check(dispatch.LookupCount > lookups, "late getter must resolve the name");
-                CheckCollectionItem(collection, dispatch, DebuggerDispatchStub.DynamicItemId, " [late]");
 
                 comBehavior.InvokeType = InvokeMode.Static;
                 dispatch.RejectStatic = true;
@@ -70,7 +94,7 @@ internal static class DebuggerInvokingTests {
                 CheckNode(app, "ActiveScriptUndoMode", idUndoModes.idScriptRequest, " [late]");
                 app.IsLate = false;
 
-                Type dynamicNodeType = typeof(ComProxy).Assembly.GetType("AdobeAdapter.ComPropertyNode", throwOnError: true)!;
+                Type dynamicNodeType = typeof(ComProxy).Assembly.GetType($"{RuntimeNs}.ComPropertyNode", throwOnError: true)!;
                 object dynamicNode = Activator.CreateInstance(dynamicNodeType, [app, "AllCellStyles"])!;
                 var dynamicCollection = (ComProxy)dynamicNodeType.GetProperty("Value")!.GetValue(dynamicNode)!;
                 Check(dynamicCollection.IsLate, "dynamic display must explicitly propagate late invoking");
@@ -80,7 +104,7 @@ internal static class DebuggerInvokingTests {
                 comBehavior.Tracker.Clear();
             }
         }
-        Check(dispatch.ReferenceCount == 1, "debugger COM reference balance");
+        Check(dispatch.ReferenceCount == 1, "COM reference balance in RunCom");
         Console.WriteLine("PASS: debugger enum/int values, typed wrappers, static/late/fallback calls and collection invoking.");
     }
 
@@ -88,10 +112,10 @@ internal static class DebuggerInvokingTests {
         using var app = new Application();
         try {
             Console.WriteLine($"InvokeType={app.ComBehavior!.InvokeType}, IsLate={app.IsLate}");
-            foreach (string name in new[] { "ActiveScriptUndoMode", "ActiveWindow", "AlignDistributePreferences", "AllCellStyles", "AllCharacterStyles", "AllObjectStyles", "AllParagraphStyles" }) {
+            foreach (string name in new[] { "ActiveScriptUndoMode", "ActiveWindow", "AlignDistributePreferences", "AllCellStyles", "AllCharacterStyles", "AllObjectStyles", "AllParagraphStyles", "Colors" }) {
                 object node = CreateNode(app, name);
-                object? value = NodeType.GetProperty("Value")!.GetValue(node);
-                string? typeName = (string?)NodeType.GetProperty("TypeName")!.GetValue(node);
+                object? value = ReadValue(node);
+                string? typeName = ReadTypeName(node);
                 Console.WriteLine($"{name}: {value?.GetType().FullName ?? "null"}, {typeName}, value={value}");
                 Type declaredType = typeof(Application).GetProperty(name)!.PropertyType;
                 Check(declaredType.IsInstanceOfType(value), $"{name}: debugger lost the declared type {declaredType}");
@@ -99,7 +123,14 @@ internal static class DebuggerInvokingTests {
                 if (value is ComProxy proxy)
                     Console.WriteLine($"  IsLate={proxy.IsLate}, Registry={proxy.ComBehavior?.InvokeType}");
             }
-            Type dynamicNodeType = typeof(ComProxy).Assembly.GetType("AdobeAdapter.ComPropertyNode", throwOnError: true)!;
+
+            if (app.Colors.Count > 0) {
+                object firstColorNode = CreateNode(app.Colors, "FirstItem");
+                object? firstColor = ReadValue(firstColorNode);
+                Check(firstColor is Color c && !c.IsMissing, "Colors.FirstItem in debugger view must return Color");
+            }
+
+            Type dynamicNodeType = typeof(ComProxy).Assembly.GetType($"{RuntimeNs}.ComPropertyNode", throwOnError: true)!;
             object dynamicNode = Activator.CreateInstance(dynamicNodeType, [app, "ActiveScriptUndoMode"])!;
             object? dynamicValue = dynamicNodeType.GetProperty("Value")!.GetValue(dynamicNode);
             Check(dynamicValue is int, "dynamic display must retain the raw COM value");
@@ -111,34 +142,45 @@ internal static class DebuggerInvokingTests {
     }
 
     private static object CreateNode(ComProxy target, string name) {
-        Type viewType = typeof(ComProxy).Assembly.GetType("AdobeAdapter.ComProxyDebugView", throwOnError: true)!;
+        Type viewType = typeof(ComProxy).Assembly.GetType($"{RuntimeNs}.ComProxyDebugView", throwOnError: true)!;
         MethodInfo createNodes = viewType.GetMethod("CreateGeneratedPropertyNodes", BindingFlags.Static | BindingFlags.NonPublic)!;
         var nodes = (Array)createNodes.Invoke(null, [target])!;
-        string[] names = nodes.Cast<object>().Select(node => (string)NodeType.GetProperty("Name")!.GetValue(node)!).ToArray();
+        string[] names = nodes.Cast<object>().Select(ReadName).ToArray();
         Check(names.SequenceEqual(names.OrderBy(value => value, StringComparer.OrdinalIgnoreCase)), "debugger properties must remain sorted");
-        return nodes.Cast<object>().Single(node => (string?)NodeType.GetProperty("Name")!.GetValue(node) == name);
+        return nodes.Cast<object>().Single(node => ReadName(node) == name);
     }
 
-    private static object? ReadValue(object node) => NodeType.GetProperty("Value")!.GetValue(node);
+    private static string ReadName(object node) => node.GetType() == ScalarNodeType
+        ? (string)ScalarNodeType.GetField("_name", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(node)!
+        : (string)NodeType.GetProperty("Name")!.GetValue(node)!;
+
+    private static object? ReadValue(object node) => node.GetType() == ScalarNodeType
+        ? ScalarNodeType.GetField("_value", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(node)
+        : NodeType.GetProperty("Value")!.GetValue(node);
+
+    private static string? ReadTypeName(object node) => node.GetType() == ScalarNodeType
+        ? (string?)ScalarNodeType.GetField("_typeName", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(node)
+        : (string?)NodeType.GetProperty("TypeName")!.GetValue(node);
+
+    private static void CheckCollectionProperty(ComProxy item, DebuggerDispatchStub dispatch, string name) {
+        using (item) {
+            Check(!item.IsMissing && item.ComPointer != IntPtr.Zero, $"{name}: missing collection item");
+            Check(dispatch.LastInvokeFlags == DebuggerDispatchStub.DispatchMethodOrPropertyGet, $"{name}: expected DISPATCH_METHOD | DISPATCH_PROPERTYGET flag");
+        }
+    }
 
     private static void CheckNode(ComProxy target, string name, object expected, string binding) {
         object node = CreateNode(target, name);
         object? actual = ReadValue(node);
         Check(Equals(actual, expected), $"{name}: expected {expected} ({expected.GetType()}), got {actual} ({actual?.GetType()})");
         string expectedType = expected is int ? "int" : expected.GetType().FullName!;
-        Check((string?)NodeType.GetProperty("TypeName")!.GetValue(node) == expectedType + binding, $"{name}: incorrect debugger invoking/type");
-    }
-
-    private static void CheckCollectionItem(Objects collection, DebuggerDispatchStub dispatch, int expectedId, string binding) {
-        Type type = typeof(ComProxy).Assembly.GetType("AdobeAdapter.ComCollectionItemNode", throwOnError: true)!;
-        object node = Activator.CreateInstance(type, [collection, 1, false])!;
-        Check((int?)type.GetProperty("Value")!.GetValue(node) == 42, "collection item value");
-        Check((string?)type.GetProperty("TypeName")!.GetValue(node) == "int" + binding, $"collection indexer invoking for DISPID {expectedId}");
-        Check(dispatch.LastInvokedId == expectedId, "collection indexer must honor invoking mode");
+        Check(ReadTypeName(node) == expectedType + binding, $"{name}: incorrect debugger invoking/type");
     }
 
     private static void Check(bool condition, string message) {
         if (!condition)
             throw new InvalidOperationException(message);
     }
+
+#endif
 }

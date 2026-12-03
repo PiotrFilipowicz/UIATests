@@ -23,10 +23,10 @@
     <Project Path="TestMSOffice/TestMSOffice.csproj">
         <Platform Project="x64" />
     </Project>
-    <Project Path="UiaCAD/UiaCAD.csproj">
+    <Project Path="UiaAdobe/UiaAdobe.csproj">
         <Platform Project="x64" />
     </Project>
-    <Project Path="UiaInDesign/UiaInDesign.csproj">
+    <Project Path="UiaCAD/UiaCAD.csproj">
         <Platform Project="x64" />
     </Project>
     <Project Path="UiaMSOffice/UiaMSOffice.csproj">

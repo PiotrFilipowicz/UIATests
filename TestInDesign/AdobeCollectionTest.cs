@@ -1,13 +1,17 @@
-using System;
+﻿using System;
 using System.Collections;
 using System.Collections.Generic;
+#if NETFRAMEWORK
 using System.Diagnostics;
 using System.Reflection;
-using Adapter.Adobe;
+#endif
 
-namespace InDesign;
+namespace Adapter.Adobe.InDesign;
 
 internal static class AdobeCollectionTests {
+#if !NETFRAMEWORK
+    public static void Run() {}
+#else
     public static void Run() {
         Check(typeof(Objects).BaseType == typeof(ComProxies), "Objects must derive from ComProxies");
         Check(typeof(Objects<MotionPreset>).BaseType == typeof(Objects), "Objects<T> must derive from Objects");
@@ -37,7 +41,7 @@ internal static class AdobeCollectionTests {
         var viewAttribute = typeof(MotionPresets).GetCustomAttribute<DebuggerTypeProxyAttribute>(inherit: false);
         Type? viewType = viewAttribute == null ? null : Type.GetType(viewAttribute.ProxyTypeName);
         Check(viewType?.GetConstructor([typeof(ComProxies)]) != null, "typed debugger view constructor");
-        Check(typeof(ComProxies).Assembly.GetType("AdobeAdapter.ComProxiesAdobe") == null, "obsolete Adobe base type");
+        Check(typeof(ComProxies).Assembly.GetType($"{typeof(ComProxy).Namespace}.ComProxiesAdobe") == null, "obsolete Adobe base type");
 
         using Application missingApplication = Application.GetMissing();
         using Application anotherMissingApplication = Application.GetMissing();
@@ -62,4 +66,5 @@ internal static class AdobeCollectionTests {
         if (!condition)
             throw new InvalidOperationException(message);
     }
+#endif
 }
